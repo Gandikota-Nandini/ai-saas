@@ -1,31 +1,32 @@
 import { useState } from "react";
-import api from "../api/axios";
-
+import { signup } from "../api/auth";
+import { useNavigate, Link } from "react-router-dom";
 function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
-  const handleSignup = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await api.post("/auth/signup", {
-        name,
-        email,
-        password,
-      });
-      setMessage(res.data.message);
-    } catch (err) {
-      setMessage(err.response?.data?.error || "Signup failed");
-    }
-  };
+ 
+
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    await signup({ name, email, password });
+    setMessage("Signup successful");
+    navigate("/login");
+  } catch (err) {
+    setMessage("Signup failed");
+  }
+};
+
 
   return (
     <div>
       <h2>Signup</h2>
 
-      <form onSubmit={handleSignup}>
+      <form onSubmit={handleSubmit}>
         <input
           placeholder="Name"
           value={name}
@@ -49,6 +50,7 @@ function Signup() {
       </form>
 
       <p>{message}</p>
+      <p>Already have an account? <Link to="/login">Login</Link></p>
     </div>
   );
 }

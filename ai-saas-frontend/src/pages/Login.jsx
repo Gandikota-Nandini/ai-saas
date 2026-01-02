@@ -1,36 +1,32 @@
 import { useState } from "react";
+import { login } from "../api/auth";
+import { useNavigate, Link } from "react-router-dom";
 
 function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+const navigate = useNavigate();
 
-  const handleLogin = async (e) => {
-    e.preventDefault();
+const handleSubmit = async (e) => {
+  e.preventDefault();
+  try {
+    const res = await login({ email, password });
+    localStorage.setItem("token", res.data.token);
+    setMessage("Login successful");
+    navigate("/dashboard"); // ✅ REDIRECT
+  } catch (err) {
+    setMessage("Login failed");
+  }
+};
 
-    const res = await fetch("http://localhost:5000/auth/login", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ email, password })
-    });
 
-    const data = await res.json();
-
-    if (res.ok) {
-      localStorage.setItem("token", data.token);
-      setMessage("Login successful");
-    } else {
-      setMessage(data.message || "Login failed");
-    }
-  };
 
   return (
     <div>
       <h2>Login</h2>
 
-      <form onSubmit={handleLogin}>
+      <form onSubmit={handleSubmit}>
         <input
           type="email"
           placeholder="Email"
@@ -47,6 +43,7 @@ function Login() {
       </form>
 
       <p>{message}</p>
+      <p>Don't have an account? <Link to="/signup">Signup</Link></p>
     </div>
   );
 }
